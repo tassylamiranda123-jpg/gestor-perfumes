@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Aplicativo mobile-first para gerenciar estoque, vendas mensais, rifas digitais e lucro líquido da sua loja de perfumes, com funcionamento offline e backup completo." />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Essência Gestor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <title>Essência Gestor — Gestão de Loja de Perfumes</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Sticky App Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <img src="./icons/icon-192.png" alt="Ícone Essência Gestor" class="brand-logo" width="34" height="34" />
+        <div class="brand-copy">
+          <h1 class="brand-title">Essência Gestor</h1>
+          <span class="brand-subtitle" id="header-subtitle">Estoque &amp; Vendas</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="status-chip" id="connection-status" aria-live="polite" title="Status da conexão">
+          <span class="status-dot"></span>
+          <span id="connection-label">Offline pronto</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="app-main" id="app-main">
+      <!-- ==================== TAB 1: ESTOQUE & VENDAS ==================== -->
+      <section class="tab-view active" id="tab-estoque" role="tabpanel" aria-labelledby="nav-estoque">
+        <!-- Month/Year Selector -->
+        <div class="month-bar" aria-label="Seletor de mês e ano">
+          <button type="button" class="icon-btn month-nav-btn" id="estoque-prev-month" aria-label="Mês anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="month-picker-trigger" id="estoque-month-trigger" aria-label="Escolher mês e ano">
+            <span class="month-label" id="estoque-month-label">Dezembro / 2026</span>
+            <svg class="chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <button type="button" class="icon-btn month-nav-btn" id="estoque-next-month" aria-label="Próximo mês">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Monthly Summary Hero Card -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <span class="hero-eyebrow">Lucro Líquido do Mês</span>
+              <div class="hero-value tabular" id="estoque-net-profit">R$ 0,00</div>
+            </div>
+            <span class="hero-margin-pill tabular" id="estoque-avg-margin">Margem 0%</span>
+          </div>
+
+          <div class="hero-metrics-row">
+            <div class="hero-metric">
+              <span class="hero-metric-label">Total Investido (Atacado)</span>
+              <strong class="hero-metric-val tabular" id="estoque-total-invested">R$ 0,00</strong>
+            </div>
+            <div class="hero-metric-divider" aria-hidden="true"></div>
+            <div class="hero-metric">
+              <span class="hero-metric-label">Total Faturado (Venda)</span>
+              <strong class="hero-metric-val tabular" id="estoque-total-revenue">R$ 0,00</strong>
+            </div>
+          </div>
+
+          <div class="hero-footer-note" id="estoque-hero-foot">
+            <span>0 vendidos · 0 em estoque</span>
+            <span class="tabular" id="estoque-potential-profit">Potencial: R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- Primary Action & Filters -->
+        <div class="section-controls">
+          <button type="button" class="btn btn-primary btn-full" id="btn-add-perfume">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Cadastrar Perfume</span>
+          </button>
+
+          <div class="search-filter-stack">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="search" id="estoque-search" placeholder="Buscar perfume ou marca..." autocomplete="off" />
+            </div>
+
+            <div class="filter-chips" role="group" aria-label="Filtrar por status">
+              <button type="button" class="filter-chip active" data-filter="all" id="filter-all">Todos</button>
+              <button type="button" class="filter-chip" data-filter="in_stock" id="filter-in-stock">Em estoque</button>
+              <button type="button" class="filter-chip" data-filter="sold" id="filter-sold">Vendidos</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Perfume List -->
+        <div class="list-header">
+          <h2 class="section-heading">Perfumes do Mês</h2>
+          <span class="list-count tabular" id="estoque-list-count">0 itens</span>
+        </div>
+
+        <div class="cards-list" id="perfumes-list" aria-live="polite">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: RIFAS DIGITAIS ==================== -->
+      <section class="tab-view" id="tab-rifas" role="tabpanel" aria-labelledby="nav-rifas" hidden>
+        <!-- Month/Year Selector (synced) -->
+        <div class="month-bar" aria-label="Seletor de mês das rifas">
+          <button type="button" class="icon-btn month-nav-btn" id="rifas-prev-month" aria-label="Mês anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="month-picker-trigger" id="rifas-month-trigger" aria-label="Escolher mês e ano">
+            <span class="month-label" id="rifas-month-label">Dezembro / 2026</span>
+            <svg class="chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <button type="button" class="icon-btn month-nav-btn" id="rifas-next-month" aria-label="Próximo mês">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Raffles Monthly Summary Hero Card -->
+        <div class="hero-card hero-card-raffle">
+          <div class="hero-top">
+            <div>
+              <span class="hero-eyebrow">Lucro Líquido das Rifas</span>
+              <div class="hero-value tabular" id="rifas-net-profit">R$ 0,00</div>
+            </div>
+            <span class="hero-margin-pill tabular" id="rifas-count-pill">0 rifas</span>
+          </div>
+
+          <div class="hero-metrics-row">
+            <div class="hero-metric">
+              <span class="hero-metric-label">Total de Rifas no Mês</span>
+              <strong class="hero-metric-val tabular" id="rifas-total-count">0</strong>
+            </div>
+            <div class="hero-metric-divider" aria-hidden="true"></div>
+            <div class="hero-metric">
+              <span class="hero-metric-label">Total Gasto com Frete</span>
+              <strong class="hero-metric-val tabular" id="rifas-total-shipping">R$ 0,00</strong>
+            </div>
+          </div>
+
+          <div class="hero-footer-note">
+            <span class="tabular" id="rifas-total-earned">Arrecadado: R$ 0,00</span>
+            <span class="tabular" id="rifas-total-cost">Custo: R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- Add Raffle Button -->
+        <div class="section-controls">
+          <button type="button" class="btn btn-primary btn-full" id="btn-add-raffle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Registrar Rifa Digital</span>
+          </button>
+        </div>
+
+        <!-- Raffles List -->
+        <div class="list-header">
+          <h2 class="section-heading">Sorteios &amp; Saídas do Mês</h2>
+          <span class="list-count tabular" id="rifas-list-count">0 rifas</span>
+        </div>
+
+        <div class="cards-list" id="raffles-list" aria-live="polite">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: RESUMO / CONFIGURAÇÕES & BACKUP ==================== -->
+      <section class="tab-view" id="tab-resumo" role="tabpanel" aria-labelledby="nav-resumo" hidden>
+        <!-- Scope Switcher: Current Month vs All-Time -->
+        <div class="segmented-control" role="group" aria-label="Período do resumo consolidado">
+          <button type="button" class="segment-btn active" id="scope-month" data-scope="month">Mês Selecionado</button>
+          <button type="button" class="segment-btn" id="scope-all" data-scope="all">Geral (Todos os Meses)</button>
+        </div>
+
+        <!-- Consolidated Hero Card -->
+        <div class="hero-card hero-card-consolidated">
+          <div class="hero-top">
+            <div>
+              <span class="hero-eyebrow" id="resumo-period-label">Lucro Total Consolidado · Dezembro / 2026</span>
+              <div class="hero-value tabular" id="resumo-total-profit">R$ 0,00</div>
+            </div>
+          </div>
+
+          <!-- Stacked Profit Breakdown Bar -->
+          <div class="split-bar-wrap" aria-label="Proporção de lucro entre vendas diretas e rifas">
+            <div class="split-bar">
+              <div class="split-bar-direct" id="resumo-bar-direct" style="width: 50%"></div>
+              <div class="split-bar-raffle" id="resumo-bar-raffle" style="width: 50%"></div>
+            </div>
+            <div class="split-legend">
+              <span class="legend-item">
+                <i class="legend-dot dot-direct"></i>
+                Vendas: <strong class="tabular" id="resumo-direct-profit-short">R$ 0,00</strong>
+              </span>
+              <span class="legend-item">
+                <i class="legend-dot dot-raffle"></i>
+                Rifas: <strong class="tabular" id="resumo-raffle-profit-short">R$ 0,00</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Breakdown Panels -->
+        <div class="summary-grid">
+          <article class="surface-card summary-panel">
+            <div class="panel-header">
+              <span class="panel-badge badge-emerald">Vendas Diretas</span>
+              <span class="panel-meta tabular" id="resumo-direct-count">0 vendidos</span>
+            </div>
+            <dl class="metric-list">
+              <div class="metric-row">
+                <dt>Investido (Atacado)</dt>
+                <dd class="tabular" id="resumo-direct-invested">R$ 0,00</dd>
+              </div>
+              <div class="metric-row">
+                <dt>Faturado (Vendas)</dt>
+                <dd class="tabular" id="resumo-direct-revenue">R$ 0,00</dd>
+              </div>
+              <div class="metric-row metric-row-highlight">
+                <dt>Lucro Líquido</dt>
+                <dd class="tabular" id="resumo-direct-profit">R$ 0,00</dd>
+              </div>
+              <div class="metric-row">
+                <dt>Em estoque</dt>
+                <dd class="tabular" id="resumo-direct-stock">0 unid.</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="surface-card summary-panel">
+            <div class="panel-header">
+              <span class="panel-badge badge-gold">Rifas Digitais</span>
+              <span class="panel-meta tabular" id="resumo-raffle-count">0 rifas</span>
+            </div>
+            <dl class="metric-list">
+              <div class="metric-row">
+                <dt>Total Arrecadado</dt>
+                <dd class="tabular" id="resumo-raffle-earned">R$ 0,00</dd>
+              </div>
+              <div class="metric-row">
+                <dt>Custo dos Perfumes</dt>
+                <dd class="tabular" id="resumo-raffle-cost">R$ 0,00</dd>
+              </div>
+              <div class="metric-row">
+                <dt>Total em Fretes</dt>
+                <dd class="tabular text-danger" id="resumo-raffle-shipping">R$ 0,00</dd>
+              </div>
+              <div class="metric-row metric-row-highlight">
+                <dt>Lucro Líquido Real</dt>
+                <dd class="tabular" id="resumo-raffle-profit">R$ 0,00</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+
+        <!-- Monthly History Overview -->
+        <article class="surface-card section-card">
+          <div class="card-title-row">
+            <h2 class="card-title">Histórico por Mês</h2>
+            <span class="card-caption">Toque para abrir</span>
+          </div>
+          <div class="history-list" id="monthly-history-list">
+            <!-- Rendered dynamically -->
+          </div>
+        </article>
+
+        <!-- Backup & Restore System -->
+        <article class="surface-card section-card backup-card">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-title">Backup &amp; Restauração</h2>
+              <p class="card-desc">Seus dados ficam salvos automaticamente no celular (IndexedDB + localStorage) e funcionam 100% offline.</p>
+            </div>
+          </div>
+
+          <div class="backup-meta-strip">
+            <div class="backup-stat">
+              <span class="backup-stat-label">Registros salvos</span>
+              <strong class="tabular" id="backup-records-summary">0 perfumes · 0 rifas</strong>
+            </div>
+            <div class="backup-stat">
+              <span class="backup-stat-label">Último backup exportado</span>
+              <strong id="backup-last-date">Nenhum ainda</strong>
+            </div>
+          </div>
+
+          <div class="backup-actions">
+            <button type="button" class="btn btn-primary btn-full" id="btn-export-backup">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Exportar Backup (.json)</span>
+            </button>
+
+            <button type="button" class="btn btn-secondary btn-full" id="btn-import-backup">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Importar / Restaurar Backup (.json)</span>
+            </button>
+
+            <input type="file" id="input-import-file" accept=".json,application/json" hidden />
+          </div>
+
+          <p class="backup-tip">
+            Dica: Exporte um backup semanalmente e envie o arquivo <code>.json</code> para seu WhatsApp pessoal ou Google Drive para nunca perder seus dados ao trocar de celular.
+          </p>
+        </article>
+
+        <!-- PWA Install & Utilities -->
+        <article class="surface-card section-card" id="pwa-install-card">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-title">Instalar como Aplicativo</h2>
+              <p class="card-desc" id="pwa-install-desc">Adicione à tela inicial do celular para abrir em tela cheia e usar sem internet.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-gold btn-full" id="btn-install-pwa" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>Instalar no Celular</span>
+          </button>
+          <div class="install-steps-compact" id="pwa-manual-guide">
+            <p><strong>Android (Chrome):</strong> Menu ⋮ → <em>Adicionar à tela inicial</em></p>
+            <p><strong>iPhone (Safari):</strong> Compartilhar ⍐ → <em>Adicionar à Tela de Início</em></p>
+          </div>
+        </article>
+
+        <!-- Data Utilities -->
+        <article class="surface-card section-card">
+          <div class="card-title-row">
+            <h2 class="card-title">Ferramentas de Dados</h2>
+          </div>
+          <div class="utility-actions">
+            <button type="button" class="btn btn-outline btn-full" id="btn-load-demo">
+              Carregar dados de exemplo para testar
+            </button>
+            <button type="button" class="btn btn-danger-ghost btn-full" id="btn-clear-all">
+              Apagar todos os dados locais
+            </button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Fixed Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav" role="tablist" aria-label="Navegação principal">
+      <button type="button" class="nav-item active" id="nav-estoque" role="tab" aria-selected="true" aria-controls="tab-estoque" data-tab="estoque">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6v3H9z"/>
+            <path d="M10 6h4v2h-4z"/>
+            <rect x="6" y="8" width="12" height="13" rx="3"/>
+            <path d="M10 13h4"/>
+          </svg>
+        </span>
+        <span class="nav-label">Estoque</span>
+      </button>
+
+      <button type="button" class="nav-item" id="nav-rifas" role="tab" aria-selected="false" aria-controls="tab-rifas" data-tab="rifas">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+            <path d="M13 5v2"/>
+            <path d="M13 17v2"/>
+            <path d="M13 11v2"/>
+          </svg>
+        </span>
+        <span class="nav-label">Rifas</span>
+      </button>
+
+      <button type="button" class="nav-item" id="nav-resumo" role="tab" aria-selected="false" aria-controls="tab-resumo" data-tab="resumo">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9"/>
+            <path d="M21 12h-9V3a9 9 0 0 1 9 9Z"/>
+          </svg>
+        </span>
+        <span class="nav-label">Resumo &amp; Backup</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== SHEET: CADASTRAR / EDITAR PERFUME ==================== -->
+  <div class="sheet-backdrop" id="perfume-sheet" role="dialog" aria-modal="true" aria-labelledby="perfume-sheet-title" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="perfume-sheet-title">Cadastrar Perfume</h2>
+        <button type="button" class="icon-btn sheet-close" data-close-sheet="perfume-sheet" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="perfume-form" class="sheet-form" novalidate>
+        <input type="hidden" id="perfume-id" />
+
+        <div class="form-field">
+          <label for="perfume-name">Nome do perfume *</label>
+          <input type="text" id="perfume-name" placeholder="Ex: Sauvage Eau de Parfum" required autocomplete="off" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="perfume-brand">Marca / ML *</label>
+            <input type="text" id="perfume-brand" placeholder="Ex: Dior · 100ml" required autocomplete="off" />
+          </div>
+          <div class="form-field">
+            <label for="perfume-date">Data de entrada *</label>
+            <input type="date" id="perfume-date" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="perfume-cost">Valor atacado (R$) *</label>
+            <input type="text" inputmode="decimal" id="perfume-cost" placeholder="0,00" required autocomplete="off" />
+          </div>
+          <div class="form-field">
+            <label for="perfume-price">Valor de venda (R$) *</label>
+            <input type="text" inputmode="decimal" id="perfume-price" placeholder="0,00" required autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Status</label>
+          <div class="radio-segmented" role="radiogroup" aria-label="Status do perfume">
+            <label class="radio-option">
+              <input type="radio" name="perfume-status" value="in_stock" id="status-in-stock" checked />
+              <span>Em estoque</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="perfume-status" value="sold" id="status-sold" />
+              <span>Vendido</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Live Profit & Margin Preview -->
+        <div class="live-calc-box" id="perfume-live-calc">
+          <div class="live-calc-item">
+            <span>Lucro estimado</span>
+            <strong class="tabular" id="perfume-preview-profit">R$ 0,00</strong>
+          </div>
+          <div class="live-calc-item">
+            <span>Margem</span>
+            <strong class="tabular" id="perfume-preview-margin">0,0%</strong>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button type="button" class="btn btn-secondary" data-close-sheet="perfume-sheet">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-perfume">Salvar Perfume</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SHEET: CADASTRAR / EDITAR RIFA ==================== -->
+  <div class="sheet-backdrop" id="raffle-sheet" role="dialog" aria-modal="true" aria-labelledby="raffle-sheet-title" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="raffle-sheet-title">Registrar Rifa Digital</h2>
+        <button type="button" class="icon-btn sheet-close" data-close-sheet="raffle-sheet" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="raffle-form" class="sheet-form" novalidate>
+        <input type="hidden" id="raffle-id" />
+
+        <div class="form-field">
+          <label for="raffle-name">Nome do perfume *</label>
+          <input type="text" id="raffle-name" placeholder="Ex: 212 VIP Black 100ml" required autocomplete="off" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="raffle-date">Data do sorteio/saída *</label>
+            <input type="date" id="raffle-date" required />
+          </div>
+          <div class="form-field">
+            <label for="raffle-cost">Custo atacado (R$) *</label>
+            <input type="text" inputmode="decimal" id="raffle-cost" placeholder="0,00" required autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="raffle-earned">Valor arrecadado (R$) *</label>
+            <input type="text" inputmode="decimal" id="raffle-earned" placeholder="0,00" required autocomplete="off" />
+          </div>
+          <div class="form-field">
+            <label for="raffle-shipping">Valor do frete (R$)</label>
+            <input type="text" inputmode="decimal" id="raffle-shipping" placeholder="0,00" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="raffle-notes">Ganhador / Observação (opcional)</label>
+          <input type="text" id="raffle-notes" placeholder="Ex: @joao.silva · Enviado Sedex" autocomplete="off" />
+        </div>
+
+        <!-- Live Raffle Net Profit Preview -->
+        <div class="live-calc-box" id="raffle-live-calc">
+          <div class="live-calc-item">
+            <span>Lucro Líquido Real</span>
+            <strong class="tabular" id="raffle-preview-profit">R$ 0,00</strong>
+          </div>
+          <div class="live-calc-item">
+            <span>Fórmula</span>
+            <small>Ganho − Custo − Frete</small>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button type="button" class="btn btn-secondary" data-close-sheet="raffle-sheet">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-raffle">Salvar Rifa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SHEET: SELETOR DE MÊS/ANO ==================== -->
+  <div class="sheet-backdrop" id="month-sheet" role="dialog" aria-modal="true" aria-labelledby="month-sheet-title" hidden>
+    <div class="sheet-panel sheet-panel-compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="month-sheet-title">Selecionar Mês / Ano</h2>
+        <button type="button" class="icon-btn sheet-close" data-close-sheet="month-sheet" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="year-stepper">
+        <button type="button" class="icon-btn" id="picker-prev-year" aria-label="Ano anterior">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <strong class="year-display tabular" id="picker-year-label">2026</strong>
+        <button type="button" class="icon-btn" id="picker-next-year" aria-label="Próximo ano">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="months-grid" id="picker-months-grid">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-outline btn-full" id="btn-jump-today">Ir para o mês atual</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHEET: CONFIRMAR RESTAURAÇÃO DE BACKUP ==================== -->
+  <div class="sheet-backdrop" id="restore-sheet" role="dialog" aria-modal="true" aria-labelledby="restore-sheet-title" hidden>
+    <div class="sheet-panel sheet-panel-compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="restore-sheet-title">Restaurar Backup</h2>
+        <button type="button" class="icon-btn sheet-close" data-close-sheet="restore-sheet" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="restore-preview" id="restore-preview-content">
+        <!-- Filled dynamically -->
+      </div>
+
+      <div class="restore-mode-group">
+        <label class="restore-mode-option">
+          <input type="radio" name="restore-mode" value="replace" checked />
+          <div>
+            <strong>Substituir tudo (Recomendado para celular novo)</strong>
+            <span>Restaura exatamente os dados do arquivo de backup.</span>
+          </div>
+        </label>
+        <label class="restore-mode-option">
+          <input type="radio" name="restore-mode" value="merge" />
+          <div>
+            <strong>Mesclar com dados atuais</strong>
+            <span>Adiciona itens do backup sem apagar o que já existe aqui.</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" data-close-sheet="restore-sheet">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-restore">Confirmar Restauração</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHEET: CONFIRMAÇÃO GENÉRICA ==================== -->
+  <div class="sheet-backdrop" id="confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-sheet-title" hidden>
+    <div class="sheet-panel sheet-panel-compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="confirm-sheet-title">Confirmar ação</h2>
+        <button type="button" class="icon-btn sheet-close" data-close-sheet="confirm-sheet" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="confirm-message" id="confirm-sheet-message"></p>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" data-close-sheet="confirm-sheet">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-action">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
