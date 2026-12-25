@@ -169,11 +169,12 @@ input:focus-visible {
 .brand-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.12rem;
+  font-size: 1.04rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.15;
   color: var(--ink-primary);
+  white-space: nowrap;
 }
 
 .brand-subtitle {
@@ -183,16 +184,18 @@ input:focus-visible {
 }
 
 .status-chip {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: 5px;
+  padding: 5px 9px;
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: var(--ink-secondary);
+  white-space: nowrap;
 }
 
 .status-dot {

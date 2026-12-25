@@ -1,4 +1,4 @@
-# Essência Gestor — PWA de Gestão para Loja de Perfumes
+# Clube da Perfumaria — PWA de Gestão para Loja de Perfumes
 
 Aplicativo Web Progressivo (**PWA**) 100% focado em celular (*mobile-first*), leve, rápido e com funcionamento **offline**, criado para controlar estoque mensal, vendas diretas, rifas digitais, lucros líquidos e backup completo da sua loja de perfumes.
 
@@ -30,7 +30,7 @@ Aplicativo Web Progressivo (**PWA**) 100% focado em celular (*mobile-first*), le
 - **Resumo Geral Consolidado** (`Vendas Diretas + Rifas Digitais`), permitindo alternar entre **Mês Selecionado** e **Geral (Todos os Meses)**, com barra proporcional visual e **Histórico por Mês** clicável.
 - **Salvamento local automático em camada dupla (`IndexedDB` + `localStorage`)**: funciona sem internet, abre instantaneamente no celular e preserva seus dados mesmo fechando o aplicativo.
 - **Sistema Completo de Backup e Restauração**:
-  - **Exportar Backup (`.json`)**: baixa todos os dados (perfumes, meses e rifas) em um arquivo datado, ex.: `essencia-gestor-backup-2026-12-25.json`.
+  - **Exportar Backup (`.json`)**: baixa todos os dados (perfumes, meses e rifas) em um arquivo datado, ex.: `clube-da-perfumaria-backup-2026-12-25.json`.
   - **Importar / Restaurar Backup (`.json`)**: valida o arquivo, exibe uma prévia com a quantidade de perfumes, rifas e meses encontrados e permite **Substituir tudo** (ideal para celular novo) ou **Mesclar sem duplicar**.
 
 ---
@@ -93,7 +93,7 @@ Você pode publicar seu aplicativo online (com HTTPS gratuito, requisito obrigat
    cd gestor-perfumes
    git init
    git add .
-   git commit -m "Versão inicial do Essência Gestor PWA"
+   git commit -m "Versão inicial do Clube da Perfumaria PWA"
    git branch -M main
    git remote add origin https://github.com/tassylamiranda123-jpg/gestor-perfumes.git
    git push -u origin main
@@ -127,7 +127,7 @@ Depois de abrir o link da Vercel no navegador do seu celular:
    - Toque nos **três pontinhos (`⋮`)** no canto superior direito do Chrome.
    - Toque em **"Adicionar à tela inicial"** (ou **"Instalar aplicativo"**).
    - Confirme tocando em **"Instalar"**.
-4. O ícone do **Essência Gestor** aparecerá junto aos seus outros aplicativos e abrirá em tela cheia, sem barra de endereço!
+4. O ícone do **Clube da Perfumaria** aparecerá junto aos seus outros aplicativos e abrirá em tela cheia, sem barra de endereço!
 
 ### No iPhone / iPad (Safari)
 > **Importante no iOS:** a instalação de PWA precisa ser feita pelo navegador **Safari** (não pelo Chrome ou navegador interno do Instagram/WhatsApp).
@@ -135,7 +135,7 @@ Depois de abrir o link da Vercel no navegador do seu celular:
 1. Abra o link do app no **Safari**.
 2. Toque no ícone de **Compartilhar** (quadrado com seta para cima `⍐`) na barra inferior.
 3. Role as opções para baixo e toque em **"Adicionar à Tela de Início"**.
-4. Confira o nome (**Essência**) e toque em **"Adicionar"** no canto superior direito.
+4. Confira o nome (**Clube da Perfumaria**) e toque em **"Adicionar"** no canto superior direito.
 5. Pronto! Abra o app sempre pelo ícone criado na tela inicial.
 
 ### Funcionamento Offline
@@ -148,23 +148,23 @@ Após abrir o app conectado à internet pela primeira vez, o Service Worker salv
 Como seus dados ficam armazenados localmente no seu aparelho (para máxima velocidade, privacidade e funcionamento offline), **se você trocar de celular ou formatar o aparelho**, basta seguir este passo a passo simples para transferir 100% do seu histórico:
 
 ### Parte 1 — No Celular Antigo (Fazer o Backup)
-1. Abra o **Essência Gestor**.
+1. Abra o **Clube da Perfumaria**.
 2. Toque na aba **"Resumo & Backup"** (ícone da direita na barra inferior).
 3. Role até o card **"Backup & Restauração"**.
 4. Toque no botão **"Exportar Backup (.json)"**.
 5. O celular fará o download de um arquivo com a data de hoje no nome, por exemplo:
-   `essencia-gestor-backup-2026-12-25.json`
+   `clube-da-perfumaria-backup-2026-12-25.json`
 6. **Guarde esse arquivo em um lugar seguro fora do celular antigo**:
    - Envie para você mesmo no **WhatsApp** (conversa consigo mesmo), **OU**
    - Salve no **Google Drive** / **iCloud Drive** / **E-mail**.
 
 ### Parte 2 — No Celular Novo (Instalar e Restaurar 100% dos Dados)
-1. No celular novo, baixe ou localize o arquivo `essencia-gestor-backup-AAAA-MM-DD.json` que você salvou (ex.: baixe do WhatsApp ou Google Drive para a pasta *Downloads* ou *Arquivos* do aparelho).
+1. No celular novo, baixe ou localize o arquivo `clube-da-perfumaria-backup-AAAA-MM-DD.json` que você salvou (ex.: baixe do WhatsApp ou Google Drive para a pasta *Downloads* ou *Arquivos* do aparelho).
 2. Abra o link do seu aplicativo na Vercel (Chrome no Android ou Safari no iPhone) e **instale-o novamente na tela inicial** seguindo o guia acima.
-3. Abra o aplicativo instalado **Essência Gestor**.
+3. Abra o aplicativo instalado **Clube da Perfumaria**.
 4. Vá na aba **"Resumo & Backup"**.
 5. Toque no botão **"Importar / Restaurar Backup (.json)"**.
-6. Selecione o arquivo `essencia-gestor-backup-AAAA-MM-DD.json`.
+6. Selecione o arquivo `clube-da-perfumaria-backup-AAAA-MM-DD.json`.
 7. O aplicativo validará o arquivo e mostrará o resumo na tela (quantos perfumes, rifas e meses existem no backup).
 8. Deixe selecionada a opção **"Substituir tudo (Recomendado para celular novo)"** e toque em **"Confirmar Restauração"**.
 9. Pronto! Todos os seus perfumes, meses anteriores, vendas realizadas e rifas digitais estarão 100% restaurados no celular novo e salvos offline.

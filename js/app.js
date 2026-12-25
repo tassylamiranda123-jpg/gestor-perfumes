@@ -564,7 +564,7 @@ function setupPWA() {
     deferredInstallPrompt = null;
     const installBtn = $('btn-install-pwa');
     if (installBtn) installBtn.hidden = true;
-    showToast('Essência Gestor instalado na tela inicial!');
+    showToast('Clube da Perfumaria instalado na tela inicial!');
   });
 
   $('btn-install-pwa').addEventListener('click', async () => {

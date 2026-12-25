@@ -225,7 +225,7 @@ export function exportBackupJSON(store) {
   const months = collectActiveMonths(store.perfumes, store.raffles);
 
   const backupObject = {
-    app: 'EssenciaGestor',
+    app: 'ClubeDaPerfumaria',
     schemaVersion: 1,
     exportedAt,
     summary: {
@@ -244,7 +244,7 @@ export function exportBackupJSON(store) {
   const url = URL.createObjectURL(blob);
 
   const dateStamp = getTodayISO();
-  const filename = `essencia-gestor-backup-${dateStamp}.json`;
+  const filename = `clube-da-perfumaria-backup-${dateStamp}.json`;
 
   const link = document.createElement('a');
   link.href = url;
@@ -278,7 +278,7 @@ export function parseBackupJSON(jsonText) {
   if (!Array.isArray(container.perfumes) && !Array.isArray(container.raffles)) {
     return {
       valid: false,
-      error: 'Este arquivo não contém registros válidos de perfumes ou rifas do Essência Gestor.',
+      error: 'Este arquivo não contém registros válidos de perfumes ou rifas do Clube da Perfumaria.',
     };
   }
 

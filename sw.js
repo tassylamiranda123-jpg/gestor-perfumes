@@ -1,9 +1,9 @@
 /**
- * Service Worker for Essência Gestor PWA
+ * Service Worker for Clube da Perfumaria PWA
  * Enables 100% offline usage and fast mobile loading.
  */
 
-const CACHE_NAME = 'essencia-gestor-v1';
+const CACHE_NAME = 'clube-da-perfumaria-v2';
 
 const CORE_ASSETS = [
   './',
